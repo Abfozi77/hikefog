@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="HikeFog" xmlns="http://www.topografix.com/GPX/1/1">
+<trk><name>Sample hike – Petřín, Prague</name><trkseg>
+<trkpt lat="50.083500" lon="14.406550"><ele>268.1</ele><time>2026-10-18T09:30:00Z</time></trkpt>
+<trkpt lat="50.084418" lon="14.406675"><ele>275.4</ele><time>2026-10-18T09:31:30Z</time></trkpt>
+<trkpt lat="50.085291" lon="14.406043"><ele>275.6</ele><time>2026-10-18T09:33:00Z</time></trkpt>
+<trkpt lat="50.086143" lon="14.405297"><ele>280.7</ele><time>2026-10-18T09:34:30Z</time></trkpt>
+<trkpt lat="50.087015" lon="14.404456"><ele>290.4</ele><time>2026-10-18T09:36:00Z</time></trkpt>
+<trkpt lat="50.087705" lon="14.403016"><ele>292.6</ele><time>2026-10-18T09:37:30Z</time></trkpt>
+<trkpt lat="50.087942" lon="14.400893"><ele>294.6</ele><time>2026-10-18T09:39:00Z</time></trkpt>
+<trkpt lat="50.087792" lon="14.398677"><ele>303.7</ele><time>2026-10-18T09:40:30Z</time></trkpt>
+<trkpt lat="50.087674" lon="14.396860"><ele>307.7</ele><time>2026-10-18T09:42:00Z</time></trkpt>
+<trkpt lat="50.087851" lon="14.395273"><ele>306.4</ele><time>2026-10-18T09:43:30Z</time></trkpt>
+<trkpt lat="50.088117" lon="14.393540"><ele>311.9</ele><time>2026-10-18T09:45:00Z</time></trkpt>
+<trkpt lat="50.088112" lon="14.391703"><ele>316.6</ele><time>2026-10-18T09:46:30Z</time></trkpt>
+<trkpt lat="50.087805" lon="14.390002"><ele>313.0</ele><time>2026-10-18T09:48:00Z</time></trkpt>
+<trkpt lat="50.087448" lon="14.388303"><ele>313.2</ele><time>2026-10-18T09:49:30Z</time></trkpt>
+<trkpt lat="50.087123" lon="14.386315"><ele>317.1</ele><time>2026-10-18T09:51:00Z</time></trkpt>
+<trkpt lat="50.086613" lon="14.384344"><ele>312.6</ele><time>2026-10-18T09:52:30Z</time></trkpt>
+<trkpt lat="50.085756" lon="14.383257"><ele>307.4</ele><time>2026-10-18T09:54:00Z</time></trkpt>
+<trkpt lat="50.084720" lon="14.383457"><ele>308.9</ele><time>2026-10-18T09:55:30Z</time></trkpt>
+<trkpt lat="50.083778" lon="14.384299"><ele>305.1</ele><time>2026-10-18T09:57:00Z</time></trkpt>
+<trkpt lat="50.082973" lon="14.384893"><ele>296.2</ele><time>2026-10-18T09:58:30Z</time></trkpt>
+<trkpt lat="50.082190" lon="14.385184"><ele>294.3</ele><time>2026-10-18T10:00:00Z</time></trkpt>
+<trkpt lat="50.081443" lon="14.385797"><ele>292.1</ele><time>2026-10-18T10:01:30Z</time></trkpt>
+<trkpt lat="50.080851" lon="14.386979"><ele>282.4</ele><time>2026-10-18T10:03:00Z</time></trkpt>
+<trkpt lat="50.080344" lon="14.388252"><ele>277.3</ele><time>2026-10-18T10:04:30Z</time></trkpt>
+<trkpt lat="50.079665" lon="14.389230"><ele>277.0</ele><time>2026-10-18T10:06:00Z</time></trkpt>
+<trkpt lat="50.078766" lon="14.390243"><ele>269.5</ele><time>2026-10-18T10:07:30Z</time></trkpt>
+<trkpt lat="50.078013" lon="14.391827"><ele>262.5</ele><time>2026-10-18T10:09:00Z</time></trkpt>
+<trkpt lat="50.077800" lon="14.393923"><ele>263.5</ele><time>2026-10-18T10:10:30Z</time></trkpt>
+<trkpt lat="50.078081" lon="14.396024"><ele>260.6</ele><time>2026-10-18T10:12:00Z</time></trkpt>
+<trkpt lat="50.078484" lon="14.397901"><ele>253.9</ele><time>2026-10-18T10:13:30Z</time></trkpt>
+<trkpt lat="50.078830" lon="14.399692"><ele>255.4</ele><time>2026-10-18T10:15:00Z</time></trkpt>
+<trkpt lat="50.079305" lon="14.401310"><ele>257.9</ele><time>2026-10-18T10:16:30Z</time></trkpt>
+<trkpt lat="50.080066" lon="14.402341"><ele>253.7</ele><time>2026-10-18T10:18:00Z</time></trkpt>
+<trkpt lat="50.080942" lon="14.402746"><ele>255.0</ele><time>2026-10-18T10:19:30Z</time></trkpt>
+<trkpt lat="50.081663" lon="14.403218"><ele>261.7</ele><time>2026-10-18T10:21:00Z</time></trkpt>
+<trkpt lat="50.082248" lon="14.404378"><ele>261.8</ele><time>2026-10-18T10:22:30Z</time></trkpt>
+<trkpt lat="50.082933" lon="14.405868"><ele>262.5</ele><time>2026-10-18T10:24:00Z</time></trkpt>
+<trkpt lat="50.083500" lon="14.406550"><ele>268.1</ele><time>2026-10-18T10:25:00Z</time></trkpt>
+</trkseg></trk>
+</gpx>
