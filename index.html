@@ -3,35 +3,611 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HikeFog Support</title>
+<title>TripFog</title>
+<meta name="description" content="Every hike, walk and ride lifts the fog from the map. See where you've been, find what you haven't seen yet, and keep the memories from every trip.">
+<meta property="og:title" content="TripFog">
+<meta property="og:description" content="Every hike, walk and ride lifts the fog from the map.">
+<meta property="og:image" content="screens/explore.jpg">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add("js")</script>
 <style>
-  :root { color-scheme: light dark; --text: #1c1c1e; --muted: #6c6c70; --bg: #ffffff; --accent: #1f9d55; }
-  @media (prefers-color-scheme: dark) { :root { --text: #f2f2f7; --muted: #a1a1a6; --bg: #121212; --accent: #33e66b; } }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 17px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-  main { max-width: 680px; margin: 0 auto; padding: 40px 16px 64px; }
-  h1 { font-size: 30px; margin: 0 0 16px; }
-  h2 { font-size: 20px; margin: 32px 0 8px; }
-  a { color: var(--accent); }
+  :root {
+    color-scheme: light dark;
+    --ink: #102f33; --muted: #557276; --bg: #f4f8f7; --surface: #ffffff; --line: #e1ebea;
+    --teal: #12959b; --teal-2: #0e6f78; --night: #0a2a2f; --night-2: #0d3a41; --coral: #ff6a4d; --coral-2: #ff8a6b;
+    --shadow: 0 30px 80px -30px rgba(10, 42, 47, .35);
+    --radius: 28px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #eaf4f2; --muted: #9db6b7; --bg: #081b1e; --surface: #0f272b; --line: #1d3a3e;
+      --teal: #2cc3c8; --shadow: 0 30px 80px -30px rgba(0, 0, 0, .7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #eaf4f2; --muted: #9db6b7; --bg: #081b1e; --surface: #0f272b; --line: #1d3a3e;
+    --teal: #2cc3c8; --shadow: 0 30px 80px -30px rgba(0, 0, 0, .7);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); overflow-x: hidden;
+         font: 17px/1.6 "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         -webkit-font-smoothing: antialiased; }
+  a { color: var(--teal); }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+  /* Header */
+  header { position: fixed; inset: 0 0 auto; z-index: 10; transition: background .3s, box-shadow .3s; }
+  header.scrolled { background: color-mix(in srgb, var(--night) 82%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 1px 0 rgba(255,255,255,.06); }
+  header .wrap { display: flex; align-items: center; gap: 20px; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; color: #fff; text-decoration: none; letter-spacing: -.01em; }
+  .brand img { width: 34px; height: 34px; border-radius: 9px; }
+  header nav { display: flex; gap: 26px; margin-left: auto; }
+  header nav a { color: rgba(255,255,255,.78); text-decoration: none; font-size: 15px; font-weight: 500; }
+  header nav a:hover { color: #fff; }
+  .lang { appearance: none; -webkit-appearance: none; font: inherit; font-size: 14px; font-weight: 600; color: #fff; cursor: pointer;
+          background: rgba(255,255,255,.1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='white' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center;
+          border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 7px 30px 7px 14px; }
+  .lang option { color: #102f33; }
+  .pill-btn { background: var(--coral); color: #fff; text-decoration: none; font-weight: 700; font-size: 14px; padding: 9px 16px; border-radius: 999px; white-space: nowrap; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; color: #fff; padding: 140px 0 120px;
+          background: linear-gradient(to bottom, transparent calc(100% - 140px), var(--bg)),
+                      radial-gradient(1200px 600px at 85% 10%, #13606a 0%, transparent 60%), linear-gradient(160deg, var(--night-2), var(--night) 60%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .55; pointer-events: none; }
+  .blob.a { width: 420px; height: 420px; background: var(--coral); right: 4%; top: 18%; opacity: .32; animation: drift 14s ease-in-out infinite alternate; }
+  .blob.b { width: 520px; height: 520px; background: #18a7a6; left: -10%; bottom: 22%; opacity: .3; animation: drift 18s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { to { transform: translate(-40px, 30px) scale(1.08); } }
+  .topo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .12; pointer-events: none; }
+  .hero .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #ffd9cf;
+             background: rgba(255,106,77,.14); border: 1px solid rgba(255,106,77,.3); padding: 6px 14px; border-radius: 999px; margin: 0 0 22px; }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 4px rgba(255,106,77,.25); }
+  .hero-logo { display: flex; align-items: center; gap: 16px; margin: 0 0 26px; }
+  .hero-logo img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 0 0 1px rgba(255,255,255,.14), 0 18px 40px -14px rgba(0,0,0,.6); }
+  .hero-logo b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .hero-logo small { display: block; font-size: 15px; color: rgba(255,255,255,.65); }
+  h1 { font-size: clamp(36px, 5vw, 58px); line-height: 1.04; margin: 0 0 24px; letter-spacing: -.035em; font-weight: 800; text-wrap: balance; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, var(--coral), #ffb38f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { font-size: 19px; color: rgba(255,255,255,.74); margin: 0 0 14px; max-width: 540px; }
+  .lead strong { color: #fff; font-weight: 700; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 16px; }
+  .store { display: inline-flex; align-items: center; gap: 12px; min-width: 196px; padding: 11px 20px; border-radius: 16px; text-decoration: none; line-height: 1.2; transition: transform .2s; }
+  .store:hover { transform: translateY(-2px); }
+  .store svg { width: 26px; height: 26px; flex: none; }
+  .store small { display: block; font-size: 12px; opacity: .75; }
+  .store span { display: block; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+  .store.primary { background: #fff; color: #0a2a2f; box-shadow: 0 12px 30px -10px rgba(0,0,0,.4); }
+  .store.soon { color: rgba(255,255,255,.7); border: 1px dashed rgba(255,255,255,.35); cursor: default; }
+  .store.soon:hover { transform: none; }
+  .note { color: rgba(255,255,255,.6); font-size: 15px; margin: 0; }
+
+  /* Phones */
+  .phone { position: relative; width: 280px; aspect-ratio: 506 / 1100; border-radius: 46px; padding: 9px; background: #0b1416;
+           box-shadow: 0 0 0 1.5px rgba(255,255,255,.12) inset, var(--shadow), 0 50px 100px -40px rgba(0,0,0,.6); }
+  .phone img { width: 100%; height: 100%; object-fit: cover; border-radius: 37px; }
+  .stage { position: relative; height: 640px; }
+  .stage .phone { position: absolute; }
+  .stage .front { left: 50%; top: 0; transform: translateX(-30%) rotate(3deg); z-index: 2; }
+  .stage .back { left: 50%; top: 60px; transform: translateX(-108%) rotate(-7deg) scale(.9); opacity: .9; }
+  .chip { position: absolute; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 18px; font-size: 14px; color: #0a2a2f;
+          background: rgba(255,255,255,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 16px 40px -16px rgba(0,0,0,.5);
+          animation: float 6s ease-in-out infinite; white-space: nowrap; }
+  .chip b { font-size: 18px; font-weight: 800; }
+  .chip i { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--coral); color: #fff; font-style: normal; }
+  .chip i svg { width: 18px; height: 18px; }
+  .chip.c1 { left: 0; bottom: 120px; }
+  .chip.c2 { right: -6px; top: 70px; animation-delay: -3s; }
+  .chip.c2 i { background: var(--teal-2); }
+  @keyframes float { 50% { transform: translateY(-10px); } }
+
+  /* Sections */
+  section { padding: 100px 0; position: relative; }
+  .kicker { color: var(--coral); font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; }
+  h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.1; margin: 0 0 16px; letter-spacing: -.03em; font-weight: 800; text-wrap: balance; }
+  .center { text-align: center; }
+  .center h2 { margin-left: auto; margin-right: auto; max-width: 720px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; position: relative; }
+  .steps::before { content: ""; position: absolute; top: 34px; left: 16%; right: 16%; border-top: 2px dashed color-mix(in srgb, var(--coral) 45%, transparent); }
+  .step { position: relative; text-align: center; padding: 0 12px; }
+  .step .n { width: 68px; height: 68px; margin: 0 auto 20px; border-radius: 22px; display: grid; place-items: center; font-size: 24px; font-weight: 800; color: #fff;
+             background: linear-gradient(135deg, var(--coral), var(--coral-2)); box-shadow: 0 14px 30px -12px var(--coral); position: relative; }
+  .step h3 { font-size: 20px; margin: 0 0 8px; letter-spacing: -.01em; }
+  .step p { margin: 0; color: var(--muted); }
+
+  .feature { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding: 56px 0; }
+  .feature + .feature { border-top: 1px solid var(--line); }
+  .feature.flip .shot { order: 2; }
+  .shot { display: grid; place-items: center; padding: 40px 0; border-radius: 36px; position: relative; overflow: hidden;
+          background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--teal) 22%, transparent), transparent 65%); }
+  .shot .phone { width: 270px; }
+  .feature .icon { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; margin-bottom: 20px;
+                   background: color-mix(in srgb, var(--teal) 14%, transparent); color: var(--teal); }
+  .feature .icon svg { width: 26px; height: 26px; }
+  .feature h3 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.025em; font-weight: 800; }
+  .feature p { font-size: 18px; color: var(--muted); margin: 0; max-width: 460px; }
+
+  .gallery { display: flex; gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 48px max(16px, calc((100vw - 1088px) / 2)) 36px;
+             scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery figure { flex: none; margin: 0; scroll-snap-align: center; text-align: center; }
+  .gallery .phone { width: 230px; border-radius: 40px; padding: 8px; }
+  .gallery .phone img { border-radius: 32px; }
+  .gallery figcaption { margin-top: 18px; font-weight: 700; font-size: 15px; color: var(--ink); max-width: 230px; }
+  .gallery-nav { display: flex; justify-content: center; gap: 12px; }
+  .gallery-nav button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer;
+                        display: grid; place-items: center; transition: background .2s, color .2s; }
+  .gallery-nav button:hover { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .gallery-nav svg { width: 20px; height: 20px; }
+
+  .privacy { border-radius: 40px; padding: 72px 32px; text-align: center; color: #fff; position: relative; overflow: hidden;
+             background: radial-gradient(800px 400px at 50% 0%, #13606a, transparent 70%), var(--night); }
+  .privacy .topo { opacity: .1; }
+  .privacy h2 { position: relative; }
+  .privacy p { position: relative; max-width: 560px; margin: 0 auto; font-size: 19px; color: rgba(255,255,255,.75); }
+  .badges { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+  .badges > span { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 15px;
+                 background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+  .badges svg { width: 18px; height: 18px; color: var(--coral-2); }
+
+  .faq { max-width: 760px; margin: 40px auto 0; }
+  details { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 0 24px; margin-bottom: 12px; transition: box-shadow .2s; }
+  details[open] { box-shadow: 0 20px 40px -28px rgba(10,42,47,.35); }
+  summary { list-style: none; cursor: pointer; font-weight: 700; padding: 20px 0; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 24px; font-weight: 400; color: var(--coral); transition: transform .2s; flex: none; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: -6px 0 20px; color: var(--muted); }
+
+  .final { text-align: center; padding: 72px 24px; border-radius: 40px; color: #fff; overflow: hidden; position: relative;
+           background: linear-gradient(135deg, var(--coral), #e8553a 60%, #c94431); }
+  .final h2 { margin-bottom: 8px; }
+  .final p { margin: 0 0 28px; font-size: 19px; opacity: .9; }
+  .final .ctas { justify-content: center; margin: 0; }
+  .final .store.soon { border-color: rgba(255,255,255,.5); color: rgba(255,255,255,.85); }
+
+  footer { padding: 48px 0 56px; color: var(--muted); font-size: 15px; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: center; }
+  footer .brand { color: var(--ink); font-size: 17px; }
+  footer .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--teal); }
+
+  /* Reveal on scroll (only when JS runs) */
+  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .blob, .chip { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+
+  @media (max-width: 900px) {
+    header nav { display: none; }
+    .lang { margin-left: auto; }
+    .hero { padding: 108px 0 60px; }
+    .hero .wrap { grid-template-columns: 1fr; gap: 24px; }
+    .stage { height: 560px; max-width: 420px; width: 100%; margin: 0 auto; }
+    .stage .phone { width: 240px; }
+    .feature, .feature.flip { grid-template-columns: 1fr; gap: 28px; padding: 40px 0; }
+    .feature.flip .shot { order: 0; }
+    .steps { grid-template-columns: 1fr; gap: 36px; }
+    .steps::before { display: none; }
+    section { padding: 72px 0; }
+  }
+  @media (max-width: 520px) {
+    .pill-btn { display: none; }
+    .hero-logo img { width: 68px; height: 68px; border-radius: 18px; }
+    .hero-logo b { font-size: 26px; }
+    .gallery .phone { width: 200px; }
+    .gallery figcaption { max-width: 200px; }
+    .store { flex: 1 1 100%; }
+    .stage { height: 480px; }
+    .stage .phone { width: 210px; border-radius: 38px; }
+    .stage .phone img { border-radius: 30px; }
+    .stage .front { transform: translateX(-24%) rotate(3deg); }
+    .stage .back { transform: translateX(-84%) rotate(-7deg) scale(.86); }
+    .chip { font-size: 13px; padding: 10px 12px; }
+    .chip b { font-size: 16px; }
+    .chip.c1 { bottom: 70px; }
+    .chip.c2 { right: 0; top: 30px; }
+    .shot .phone { width: 230px; }
+    .privacy, .final { border-radius: 28px; padding: 56px 20px; }
+  }
 </style>
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="topo" viewBox="0 0 800 600" fill="none" stroke="#fff" stroke-width="1.4">
+      <path d="M560 110c90 10 160 70 170 150s-50 160-150 180-210-10-250-80 0-150 60-200 80-55 170-50Z"/>
+      <path d="M565 150c65 8 120 55 125 115s-40 120-115 135-160-5-190-60 0-115 45-150 70-45 135-40Z"/>
+      <path d="M570 190c45 6 80 38 82 80s-30 82-80 92-108-5-128-42 2-78 32-102 50-32 94-28Z"/>
+      <path d="M572 230c25 4 45 22 46 46s-18 46-45 52-60-3-72-24 1-44 18-58 29-19 53-16Z"/>
+      <path d="M120 420c80-30 170-10 210 50s10 140-70 160-190-10-220-70 0-110 80-140Z"/>
+      <path d="M135 455c60-22 125-6 152 37s6 100-52 115-138-8-158-50 0-80 58-102Z"/>
+      <path d="M150 490c38-14 80-3 96 24s4 62-34 72-86-5-98-32 0-50 36-64Z"/>
+      <path d="M-20 140c120-40 260-60 330-10s40 140-60 170-240 10-290-50"/>
+      <path d="M-20 190c100-30 210-40 260 0s30 100-45 122-180 6-215-40"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header id="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.png" alt="">TripFog</a>
+    <nav>
+      <a href="#features" data-i18n="navFeatures">Features</a>
+      <a href="#screens" data-i18n="navScreens">Screenshots</a>
+      <a href="#privacy" data-i18n="navPrivacy">Privacy</a>
+      <a href="#faq" data-i18n="navFaq">FAQ</a>
+    </nav>
+    <select id="lang" class="lang" aria-label="Language">
+      <option value="en">EN</option>
+      <option value="de">DE</option>
+      <option value="fr">FR</option>
+      <option value="es">ES</option>
+      <option value="cs">CS</option>
+    </select>
+    <a class="pill-btn" href="#download" data-i18n="getApp">Get the app</a>
+  </div>
+</header>
+
 <main>
-<h1>HikeFog Support</h1>
-<p>HikeFog records your hikes, walks, rides and drives and shows the places you've explored.</p>
+<div class="hero">
+  <svg class="topo" preserveAspectRatio="xMidYMid slice"><use href="#topo"/></svg>
+  <div class="blob a"></div><div class="blob b"></div>
+  <div class="wrap">
+    <div>
+      <div class="hero-logo"><img src="logo.png" alt="TripFog app icon" width="84" height="84"><div><b>TripFog</b><small data-i18n="logoSub">Hike tracker &amp; explored map</small></div></div>
+      <p class="eyebrow" data-i18n="eyebrow">For hikers, walkers, cyclists and travelers</p>
+      <h1 data-i18n-html="title">How much of the mountain, forest or city did you <em>really</em> see?</h1>
+      <p class="lead" data-i18n="lead1">Ever walked through a forest or up a mountain and wondered how much of it you actually saw? Or how much of your own city you've really explored?</p>
+      <p class="lead" data-i18n-html="lead2"><strong>TripFog shows you.</strong> Every hike, walk and ride lifts the fog from the map, so you can see where you've been, find the places you haven't been yet, and keep the memories from every trip, at home and in cities all over the world.</p>
+      <div class="ctas" id="download">
+        <!-- Replace YOUR_APP_ID with the number from App Store Connect (App Information → Apple ID). -->
+        <a class="store primary" href="https://apps.apple.com/app/idYOUR_APP_ID">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1ZM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4Z"/></svg>
+          <div><small data-i18n="appstoreSmall">Download on the</small><span>App Store</span></div>
+        </a>
+        <span class="store soon" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2.6c-.3.3-.4.7-.4 1.2v16.4c0 .5.1.9.4 1.2l9.3-9.4L4 2.6Zm10.6 10.7 2.6 2.6-11 6.3c-.4.2-.8.3-1.1.2l9.5-9.1Zm0-2.6L5.1 1.6c.3-.1.7 0 1.1.2l11 6.3-2.6 2.6Zm3.6 4.5-2.9-2.9 2.9-2.9 3.3 1.9c.9.5.9 1.5 0 2l-3.3 1.9Z"/></svg>
+          <div><small data-i18n="soon">Coming soon to</small><span>Google Play</span></div>
+        </span>
+      </div>
+      <p class="note" data-i18n="note">Free · No account · No ads</p>
+    </div>
 
-<h2>Contact</h2>
-<p>Questions, problems or ideas: <a href="mailto:abfozi@icloud.com">abfozi@icloud.com</a>.
-Every message is read, and you'll get an answer as soon as possible.
-You can also write from the app: Settings → Send Feedback.</p>
+    <div class="stage reveal">
+      <div class="phone back"><img src="screens/record.jpg" alt="Recording a hike in TripFog" width="506" height="1100"></div>
+      <div class="phone front"><img src="screens/explore.jpg" alt="TripFog's Explore map with explored walks across Prague" width="506" height="1100"></div>
+      <div class="chip c1"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></i><span data-i18n-html="chip1"><b>1.3%</b> of Prague explored</span></div>
+      <div class="chip c2"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-8 4 5 3-4 6 7Z"/></svg></i><span data-i18n-html="chip2"><b>35.1 km</b> in 6 walks</span></div>
+    </div>
+  </div>
+</div>
 
-<h2>Common questions</h2>
-<p><strong>Where are my hikes stored?</strong> Only on your iPhone. HikeFog has no account and no server.</p>
-<p><strong>How do I import a GPX file?</strong> Open the file from the Files app, Mail or Safari and choose HikeFog.</p>
-<p><strong>Why does Auto Start ask for "Always" location?</strong> So it can notice when you set off while
-the app is closed. It's off unless you turn it on in Settings.</p>
+<section>
+  <div class="wrap center reveal">
+    <p class="kicker" data-i18n="howKicker">How it works</p>
+    <h2 data-i18n="howTitle">Three steps to a clearer map</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3 data-i18n="how1t">Start a trip</h3><p data-i18n="how1d">Tap Start, or let Auto Start do it for you when you set off.</p></div>
+      <div class="step"><div class="n">2</div><h3 data-i18n="how2t">Watch the fog lift</h3><p data-i18n="how2d">Your route clears the map as you go, even with your phone in your pocket.</p></div>
+      <div class="step"><div class="n">3</div><h3 data-i18n="how3t">Look back</h3><p data-i18n="how3d">Every trip joins one map of everywhere you've ever been.</p></div>
+    </div>
+  </div>
+</section>
 
-<p><a href="privacy-policy.html">Privacy Policy</a></p>
+<section id="features" style="padding-top:0">
+  <div class="wrap">
+    <div class="center reveal">
+      <p class="kicker" data-i18n="featKicker">Features</p>
+      <h2 data-i18n="featTitle">Made for curious feet</h2>
+    </div>
+
+    <div class="feature reveal">
+      <div class="shot"><div class="phone"><img src="screens/city.jpg" alt="How much of Prague has been explored" loading="lazy" width="506" height="1100"></div></div>
+      <div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></div>
+        <h3 data-i18n="f1t">See what you've explored</h3>
+        <p data-i18n="f1d">Search any city and see how much of it you've explored. Is it 3% or 30%? Maybe there's a whole neighbourhood still waiting for you.</p>
+      </div>
+    </div>
+
+    <div class="feature flip reveal">
+      <div class="shot"><div class="phone"><img src="screens/history.jpg" alt="Hike history sorted by city and day" loading="lazy" width="506" height="1100"></div></div>
+      <div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg></div>
+        <h3 data-i18n="f2t">Keep your memories</h3>
+        <p data-i18n="f2d">Drop pins on places you love, take photos and see them on the map where you took them, and add a note to every trip. History sorts it all by month, city and day.</p>
+      </div>
+    </div>
+
+    <div class="feature reveal">
+      <div class="shot"><div class="phone"><img src="screens/stats.jpg" alt="Hike stats with elevation profile" loading="lazy" width="506" height="1100"></div></div>
+      <div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l5-8 4 5 3-4 6 7Z"/><path d="M3 21h18"/></svg></div>
+        <h3 data-i18n="f3t">Know your numbers</h3>
+        <p data-i18n="f3d">Distance, time, average speed, elevation gain with a profile chart, steps and an estimate of the calories you burned. Hiking, walking, cycling or driving: every trip counts.</p>
+      </div>
+    </div>
+
+    <div class="feature flip reveal">
+      <div class="shot"><div class="phone"><img src="screens/safety.jpg" alt="Safety screen with location sharing and Back By reminder" loading="lazy" width="506" height="1100"></div></div>
+      <div>
+        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3 data-i18n="f4t">Stay safe out there</h3>
+        <p data-i18n="f4d">Share your location with friends through Messages, WhatsApp or Telegram. Set a Back By time and get a reminder if you're not back yet, and a warning when your battery runs low.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screens" style="padding:40px 0 60px">
+  <div class="wrap center reveal">
+    <p class="kicker" data-i18n="galKicker">Screenshots</p>
+    <h2 data-i18n="galTitle">A look inside</h2>
+  </div>
+  <div class="gallery" id="gallery">
+    <figure><div class="phone"><img src="screens/record.jpg" alt="" loading="lazy" width="506" height="1100"></div><figcaption data-i18n="g1">Record a trip</figcaption></figure>
+    <figure><div class="phone"><img src="screens/explore.jpg" alt="" loading="lazy" width="506" height="1100"></div><figcaption data-i18n="g2">Your explored map</figcaption></figure>
+    <figure><div class="phone"><img src="screens/city.jpg" alt="" loading="lazy" width="506" height="1100"></div><figcaption data-i18n="g3">How much of a city you've seen</figcaption></figure>
+    <figure><div class="phone"><img src="screens/history.jpg" alt="" loading="lazy" width="506" height="1100"></div><figcaption data-i18n="g4">Every trip, by city and day</figcaption></figure>
+    <figure><div class="phone"><img src="screens/detail.jpg" alt="" loading="lazy" width="506" height="1100"></div><figcaption data-i18n="g5">Each trip's route</figcaption></figure>
+    <figure><div class="phone"><img src="screens/stats.jpg" alt="" loading="lazy" width="506" height="1100"></div><figcaption data-i18n="g6">Elevation and calories</figcaption></figure>
+    <figure><div class="phone"><img src="screens/safety.jpg" alt="" loading="lazy" width="506" height="1100"></div><figcaption data-i18n="g7">Safety on the trail</figcaption></figure>
+  </div>
+  <div class="gallery-nav">
+    <button type="button" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button type="button" data-dir="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+  </div>
+</section>
+
+<section id="privacy" style="padding-top:20px">
+  <div class="wrap">
+    <div class="privacy reveal">
+      <svg class="topo" preserveAspectRatio="xMidYMid slice"><use href="#topo"/></svg>
+      <h2 data-i18n="privTitle">Your trips stay yours</h2>
+      <p data-i18n="privText">No account. No ads. No tracking. Your hikes, photos and places stay on your phone and nowhere else.</p>
+      <div class="badges">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="p1">No account</span></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="p2">No ads</span></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span data-i18n="p3">No tracking</span></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="center reveal">
+      <p class="kicker" data-i18n="navFaq">FAQ</p>
+      <h2 data-i18n="faqTitle">Questions</h2>
+    </div>
+    <div class="faq reveal">
+      <details><summary data-i18n="q1">Is TripFog free?</summary><p data-i18n="a1">Yes, completely free, with no ads.</p></details>
+      <details><summary data-i18n="q2">Does it keep recording with the screen locked?</summary><p data-i18n="a2">Yes. Put your phone in your pocket and enjoy the walk.</p></details>
+      <details><summary data-i18n="q3">Can I bring my old hikes?</summary><p data-i18n="a3">Yes. You can import GPX files from other apps, and export your own hikes as GPX too.</p></details>
+      <details><summary data-i18n="q4">Which languages does it speak?</summary><p data-i18n="a4">English, German, French, Spanish and Czech.</p></details>
+      <details><summary data-i18n="q5">Is there an Android version?</summary><p data-i18n="a5">It's coming soon to Google Play.</p></details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="final reveal">
+      <h2 data-i18n="ctaTitle">Ready to lift the fog?</h2>
+      <p data-i18n="ctaText">Your next walk is the first step.</p>
+      <div class="ctas">
+        <a class="store primary" href="https://apps.apple.com/app/idYOUR_APP_ID">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4.1ZM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.2-.6 2.9-1.4Z"/></svg>
+          <div><small data-i18n="appstoreSmall">Download on the</small><span>App Store</span></div>
+        </a>
+        <span class="store soon" aria-disabled="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2.6c-.3.3-.4.7-.4 1.2v16.4c0 .5.1.9.4 1.2l9.3-9.4L4 2.6Zm10.6 10.7 2.6 2.6-11 6.3c-.4.2-.8.3-1.1.2l9.5-9.1Zm0-2.6L5.1 1.6c.3-.1.7 0 1.1.2l11 6.3-2.6 2.6Zm3.6 4.5-2.9-2.9 2.9-2.9 3.3 1.9c.9.5.9 1.5 0 2l-3.3 1.9Z"/></svg>
+          <div><small data-i18n="soon">Coming soon to</small><span>Google Play</span></div>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="logo.png" alt="">TripFog</a>
+    <nav>
+      <a href="support.html" data-i18n="support">Support</a>
+      <a href="privacy-policy.html" data-i18n="privacy">Privacy Policy</a>
+      <a href="mailto:abfozi@icloud.com">abfozi@icloud.com</a>
+      <span>© 2026</span>
+    </nav>
+  </div>
+</footer>
+
+<script>
+const T = {
+  de: {
+    logoSub: "Wandern & erkundete Karte", navScreens: "Screenshots", galKicker: "Screenshots", galTitle: "Ein Blick in die App", g1: "Tour aufzeichnen", g2: "Deine erkundete Karte", g3: "Wie viel einer Stadt du gesehen hast", g4: "Jede Tour nach Stadt und Tag", g5: "Die Route jeder Tour", g6: "Höhenmeter und Kalorien", g7: "Sicher unterwegs",
+    navFeatures: "Funktionen", navPrivacy: "Datenschutz", navFaq: "FAQ", getApp: "App holen",
+    eyebrow: "Für Wanderer, Spaziergänger, Radfahrer und Reisende",
+    title: "Wie viel vom Berg, vom Wald oder von der Stadt hast du <em>wirklich</em> gesehen?",
+    lead1: "Schon mal durch einen Wald oder auf einen Berg gewandert und dich gefragt, wie viel du davon tatsächlich gesehen hast? Oder wie viel deiner eigenen Stadt du wirklich kennst?",
+    lead2: "<strong>TripFog zeigt es dir.</strong> Jede Wanderung, jeder Spaziergang und jede Radtour lichtet den Nebel auf der Karte. So siehst du, wo du schon warst, findest Orte, an denen du noch nie warst, und bewahrst die Erinnerungen an jede Tour – zu Hause und in Städten auf der ganzen Welt.",
+    appstoreSmall: "Laden im", soon: "Bald verfügbar bei", note: "Kostenlos · Kein Konto · Keine Werbung",
+    chip1: "<b>1,3 %</b> von Prag erkundet", chip2: "<b>35,1 km</b> in 6 Touren",
+    howKicker: "So funktioniert’s", howTitle: "Drei Schritte zu einer klareren Karte",
+    how1t: "Tour starten", how1d: "Tippe auf Start oder lass den Autostart das für dich erledigen, sobald du losgehst.",
+    how2t: "Der Nebel hebt sich", how2d: "Deine Route lichtet die Karte, während du unterwegs bist – auch mit dem Handy in der Tasche.",
+    how3t: "Zurückblicken", how3d: "Jede Tour fließt in eine Karte aller Orte, an denen du je warst.",
+    featKicker: "Funktionen", featTitle: "Gemacht für neugierige Füße",
+    f1t: "Sieh, was du erkundet hast", f1d: "Suche eine Stadt und sieh, wie viel du davon schon erkundet hast. 3 % oder 30 %? Vielleicht wartet noch ein ganzes Viertel auf dich.",
+    f2t: "Bewahre deine Erinnerungen", f2d: "Setze Pins an Lieblingsorten, mache Fotos und sieh sie dort auf der Karte, wo du sie aufgenommen hast, und füge jeder Tour eine Notiz hinzu. Der Verlauf sortiert alles nach Monat, Stadt und Tag.",
+    f3t: "Kenne deine Zahlen", f3d: "Strecke, Zeit, Durchschnittstempo, Höhenmeter mit Höhenprofil, Schritte und geschätzte verbrannte Kalorien. Wandern, Spazieren, Radfahren oder Autofahren: Jede Tour zählt.",
+    f4t: "Sicher unterwegs", f4d: "Teile deinen Standort über Nachrichten, WhatsApp oder Telegram. Lege eine Rückkehrzeit fest und werde erinnert, wenn du noch nicht zurück bist – und gewarnt, wenn der Akku knapp wird.",
+    privTitle: "Deine Touren gehören dir", privText: "Kein Konto. Keine Werbung. Kein Tracking. Deine Touren, Fotos und Orte bleiben auf deinem Handy und nirgendwo sonst.",
+    p1: "Kein Konto", p2: "Keine Werbung", p3: "Kein Tracking",
+    faqTitle: "Fragen",
+    q1: "Ist TripFog kostenlos?", a1: "Ja, komplett kostenlos und ohne Werbung.",
+    q2: "Zeichnet es auch bei gesperrtem Bildschirm auf?", a2: "Ja. Steck dein Handy ein und genieß den Weg.",
+    q3: "Kann ich meine alten Touren mitnehmen?", a3: "Ja. Du kannst GPX-Dateien aus anderen Apps importieren und deine eigenen Touren als GPX exportieren.",
+    q4: "Welche Sprachen gibt es?", a4: "Englisch, Deutsch, Französisch, Spanisch und Tschechisch.",
+    q5: "Gibt es eine Android-Version?", a5: "Sie kommt bald zu Google Play.",
+    ctaTitle: "Bereit, den Nebel zu lichten?", ctaText: "Dein nächster Spaziergang ist der erste Schritt.",
+    support: "Support", privacy: "Datenschutz"
+  },
+  fr: {
+    logoSub: "Randos et carte explorée", navScreens: "Captures", galKicker: "Captures d’écran", galTitle: "Un aperçu de l’app", g1: "Enregistrer une sortie", g2: "Votre carte explorée", g3: "Ce que vous avez vu d’une ville", g4: "Chaque sortie, par ville et par jour", g5: "L’itinéraire de chaque sortie", g6: "Dénivelé et calories", g7: "En sécurité en chemin",
+    navFeatures: "Fonctionnalités", navPrivacy: "Confidentialité", navFaq: "FAQ", getApp: "Obtenir l’app",
+    eyebrow: "Pour les randonneurs, les promeneurs, les cyclistes et les voyageurs",
+    title: "Qu’avez-vous <em>vraiment</em> vu de la montagne, de la forêt ou de la ville ?",
+    lead1: "Vous êtes-vous déjà promené en forêt ou en montagne en vous demandant ce que vous en aviez vraiment vu ? Ou quelle part de votre propre ville vous connaissez vraiment ?",
+    lead2: "<strong>TripFog vous le montre.</strong> Chaque randonnée, balade ou sortie à vélo dissipe le brouillard sur la carte. Vous voyez où vous êtes allé, découvrez les endroits où vous n’êtes jamais allé, et gardez les souvenirs de chaque sortie, chez vous comme dans les villes du monde entier.",
+    appstoreSmall: "Télécharger dans l’", soon: "Bientôt sur", note: "Gratuit · Sans compte · Sans pub",
+    chip1: "<b>1,3 %</b> de Prague exploré", chip2: "<b>35,1 km</b> en 6 sorties",
+    howKicker: "Comment ça marche", howTitle: "Trois étapes vers une carte plus claire",
+    how1t: "Lancez une sortie", how1d: "Touchez Démarrer, ou laissez le démarrage auto le faire pour vous dès que vous partez.",
+    how2t: "Le brouillard se lève", how2d: "Votre itinéraire dégage la carte au fil du chemin, même téléphone en poche.",
+    how3t: "Regardez en arrière", how3d: "Chaque sortie rejoint une seule carte de tous les lieux où vous êtes allé.",
+    featKicker: "Fonctionnalités", featTitle: "Pour les pieds curieux",
+    f1t: "Voyez ce que vous avez exploré", f1d: "Cherchez une ville et voyez quelle part vous en avez explorée. 3 % ou 30 % ? Peut-être qu’un quartier entier vous attend encore.",
+    f2t: "Gardez vos souvenirs", f2d: "Ajoutez des repères aux endroits que vous aimez, prenez des photos et retrouvez-les sur la carte là où vous les avez prises, et ajoutez une note à chaque sortie. L’historique classe tout par mois, ville et jour.",
+    f3t: "Vos chiffres", f3d: "Distance, durée, vitesse moyenne, dénivelé avec profil d’altitude, pas et estimation des calories brûlées. Randonnée, marche, vélo ou voiture : chaque sortie compte.",
+    f4t: "En sécurité", f4d: "Partagez votre position via Messages, WhatsApp ou Telegram. Fixez une heure de retour et recevez un rappel si vous n’êtes pas rentré, ainsi qu’une alerte quand la batterie faiblit.",
+    privTitle: "Vos sorties restent à vous", privText: "Pas de compte. Pas de pub. Pas de pistage. Vos sorties, photos et lieux restent sur votre téléphone, et nulle part ailleurs.",
+    p1: "Sans compte", p2: "Sans pub", p3: "Sans pistage",
+    faqTitle: "Questions",
+    q1: "TripFog est-il gratuit ?", a1: "Oui, entièrement gratuit et sans publicité.",
+    q2: "L’enregistrement continue-t-il écran verrouillé ?", a2: "Oui. Rangez votre téléphone et profitez de la balade.",
+    q3: "Puis-je importer mes anciennes randonnées ?", a3: "Oui. Vous pouvez importer des fichiers GPX d’autres applis et exporter vos propres sorties en GPX.",
+    q4: "Quelles langues sont disponibles ?", a4: "Anglais, allemand, français, espagnol et tchèque.",
+    q5: "Existe-t-il une version Android ?", a5: "Elle arrive bientôt sur Google Play.",
+    ctaTitle: "Prêt à dissiper le brouillard ?", ctaText: "Votre prochaine balade est le premier pas.",
+    support: "Assistance", privacy: "Confidentialité"
+  },
+  es: {
+    logoSub: "Rutas y mapa explorado", navScreens: "Capturas", galKicker: "Capturas", galTitle: "Un vistazo a la app", g1: "Graba una salida", g2: "Tu mapa explorado", g3: "Cuánto has visto de una ciudad", g4: "Cada salida, por ciudad y día", g5: "La ruta de cada salida", g6: "Desnivel y calorías", g7: "Seguridad en el camino",
+    navFeatures: "Funciones", navPrivacy: "Privacidad", navFaq: "Preguntas", getApp: "Consigue la app",
+    eyebrow: "Para senderistas, paseantes, ciclistas y viajeros",
+    title: "¿Cuánto de la montaña, el bosque o la ciudad viste <em>de verdad</em>?",
+    lead1: "¿Alguna vez has caminado por un bosque o subido una montaña y te has preguntado cuánto viste realmente? ¿O cuánto de tu propia ciudad has explorado de verdad?",
+    lead2: "<strong>TripFog te lo muestra.</strong> Cada ruta, paseo o salida en bici levanta la niebla del mapa. Así ves dónde has estado, encuentras los lugares donde aún no has ido y guardas los recuerdos de cada salida, en casa y en ciudades de todo el mundo.",
+    appstoreSmall: "Descárgalo en el", soon: "Muy pronto en", note: "Gratis · Sin cuenta · Sin anuncios",
+    chip1: "<b>1,3 %</b> de Praga explorado", chip2: "<b>35,1 km</b> en 6 salidas",
+    howKicker: "Cómo funciona", howTitle: "Tres pasos hacia un mapa más claro",
+    how1t: "Empieza una salida", how1d: "Toca Iniciar, o deja que el inicio automático lo haga por ti cuando te pongas en marcha.",
+    how2t: "La niebla se levanta", how2d: "Tu ruta despeja el mapa mientras avanzas, incluso con el móvil en el bolsillo.",
+    how3t: "Mira atrás", how3d: "Cada salida se suma a un único mapa de todos los lugares en los que has estado.",
+    featKicker: "Funciones", featTitle: "Hecho para pies curiosos",
+    f1t: "Mira lo que has explorado", f1d: "Busca una ciudad y mira cuánto de ella has explorado. ¿Un 3 % o un 30 %? Quizá todo un barrio te esté esperando.",
+    f2t: "Guarda tus recuerdos", f2d: "Añade marcadores en tus lugares favoritos, haz fotos y míralas en el mapa donde las tomaste, y añade una nota a cada salida. El historial lo ordena todo por mes, ciudad y día.",
+    f3t: "Conoce tus números", f3d: "Distancia, tiempo, velocidad media, desnivel con perfil de altitud, pasos y una estimación de las calorías quemadas. Senderismo, paseo, bici o coche: cada salida cuenta.",
+    f4t: "Sal con seguridad", f4d: "Comparte tu ubicación por Mensajes, WhatsApp o Telegram. Fija una hora de regreso y recibe un aviso si aún no has vuelto, y otro cuando te quede poca batería.",
+    privTitle: "Tus salidas son tuyas", privText: "Sin cuenta. Sin anuncios. Sin rastreo. Tus salidas, fotos y lugares se quedan en tu móvil y en ningún otro sitio.",
+    p1: "Sin cuenta", p2: "Sin anuncios", p3: "Sin rastreo",
+    faqTitle: "Preguntas",
+    q1: "¿TripFog es gratis?", a1: "Sí, totalmente gratis y sin anuncios.",
+    q2: "¿Sigue grabando con la pantalla bloqueada?", a2: "Sí. Guarda el móvil y disfruta del camino.",
+    q3: "¿Puedo traer mis rutas antiguas?", a3: "Sí. Puedes importar archivos GPX de otras apps y exportar tus salidas como GPX.",
+    q4: "¿En qué idiomas está?", a4: "Inglés, alemán, francés, español y checo.",
+    q5: "¿Hay versión para Android?", a5: "Llegará muy pronto a Google Play.",
+    ctaTitle: "¿Listo para levantar la niebla?", ctaText: "Tu próximo paseo es el primer paso.",
+    support: "Soporte", privacy: "Privacidad"
+  },
+  cs: {
+    logoSub: "Výlety a prozkoumaná mapa", navScreens: "Snímky", galKicker: "Snímky obrazovky", galTitle: "Nahlédněte do aplikace", g1: "Záznam cesty", g2: "Vaše prozkoumaná mapa", g3: "Kolik z města jste viděli", g4: "Každá cesta podle města a dne", g5: "Trasa každé cesty", g6: "Převýšení a kalorie", g7: "Bezpečí na cestě",
+    navFeatures: "Funkce", navPrivacy: "Soukromí", navFaq: "Otázky", getApp: "Stáhnout",
+    eyebrow: "Pro turisty, chodce, cyklisty a cestovatele",
+    title: "Kolik z hory, lesa nebo města jste <em>opravdu</em> viděli?",
+    lead1: "Prošli jste někdy les nebo vystoupali na horu a přemýšleli, kolik z toho jste skutečně viděli? Nebo kolik ze svého vlastního města opravdu znáte?",
+    lead2: "<strong>TripFog vám to ukáže.</strong> Každý výlet, procházka i jízda na kole rozežene mlhu na mapě. Uvidíte, kde jste už byli, najdete místa, kde jste ještě nebyli, a uchováte si vzpomínky na každou cestu – doma i ve městech po celém světě.",
+    appstoreSmall: "Stáhněte z", soon: "Brzy na", note: "Zdarma · Bez účtu · Bez reklam",
+    chip1: "<b>1,3 %</b> Prahy prozkoumáno", chip2: "<b>35,1 km</b> v 6 výletech",
+    howKicker: "Jak to funguje", howTitle: "Tři kroky k jasnější mapě",
+    how1t: "Vyrazte", how1d: "Klepněte na Start, nebo to nechte na automatickém startu, až vyrazíte.",
+    how2t: "Mlha se zvedá", how2d: "Vaše trasa odkrývá mapu, zatímco jdete – i s telefonem v kapse.",
+    how3t: "Ohlédněte se", how3d: "Každá cesta se přidá do jedné mapy všech míst, kde jste kdy byli.",
+    featKicker: "Funkce", featTitle: "Pro zvědavé nohy",
+    f1t: "Podívejte se, co jste prozkoumali", f1d: "Vyhledejte město a uvidíte, kolik z něj jste už prozkoumali. 3 % nebo 30 %? Možná na vás čeká ještě celá čtvrť.",
+    f2t: "Uchovejte si vzpomínky", f2d: "Připínejte oblíbená místa, foťte a prohlížejte si fotky na mapě tam, kde vznikly, a ke každé cestě přidejte poznámku. Historie vše řadí podle měsíce, města a dne.",
+    f3t: "Znáte svá čísla", f3d: "Vzdálenost, čas, průměrná rychlost, převýšení s výškovým profilem, kroky a odhad spálených kalorií. Turistika, chůze, kolo nebo auto: počítá se každá cesta.",
+    f4t: "Bezpečně na cestě", f4d: "Sdílejte svou polohu přes Zprávy, WhatsApp nebo Telegram. Nastavte čas návratu a dostanete připomínku, pokud ještě nejste zpět, i upozornění na docházející baterii.",
+    privTitle: "Vaše cesty patří vám", privText: "Žádný účet. Žádné reklamy. Žádné sledování. Vaše cesty, fotky a místa zůstávají ve vašem telefonu a nikde jinde.",
+    p1: "Bez účtu", p2: "Bez reklam", p3: "Bez sledování",
+    faqTitle: "Otázky",
+    q1: "Je TripFog zdarma?", a1: "Ano, zcela zdarma a bez reklam.",
+    q2: "Nahrává i se zamčenou obrazovkou?", a2: "Ano. Schovejte telefon do kapsy a užijte si cestu.",
+    q3: "Můžu si přenést staré výlety?", a3: "Ano. Můžete importovat soubory GPX z jiných aplikací a své cesty exportovat jako GPX.",
+    q4: "Jakými jazyky mluví?", a4: "Anglicky, německy, francouzsky, španělsky a česky.",
+    q5: "Bude verze pro Android?", a5: "Brzy bude na Google Play.",
+    ctaTitle: "Připraveni rozehnat mlhu?", ctaText: "Vaše příští procházka je prvním krokem.",
+    support: "Podpora", privacy: "Ochrana soukromí"
+  }
+};
+
+// English lives in the HTML itself; capture it so switching back works.
+T.en = {};
+document.querySelectorAll("[data-i18n]").forEach(el => T.en[el.dataset.i18n] = el.textContent);
+document.querySelectorAll("[data-i18n-html]").forEach(el => T.en[el.dataset.i18nHtml] = el.innerHTML);
+
+function apply(lang) {
+  const t = T[lang] || T.en;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = t[el.dataset.i18n] ?? T.en[el.dataset.i18n]; if (v) el.textContent = v; });
+  document.querySelectorAll("[data-i18n-html]").forEach(el => { const v = t[el.dataset.i18nHtml] ?? T.en[el.dataset.i18nHtml]; if (v) el.innerHTML = v; });
+  document.getElementById("lang").value = lang;
+}
+
+function initialLang() {
+  const fromUrl = new URLSearchParams(location.search).get("lang");
+  if (fromUrl && T[fromUrl]) return fromUrl;
+  try { const saved = localStorage.getItem("lang"); if (saved && T[saved]) return saved; } catch {}
+  for (const l of navigator.languages || [navigator.language]) {
+    const code = (l || "").slice(0, 2).toLowerCase();
+    if (T[code]) return code;
+  }
+  return "en";
+}
+
+document.getElementById("lang").addEventListener("change", e => {
+  apply(e.target.value);
+  try { localStorage.setItem("lang", e.target.value); } catch {}
+});
+apply(initialLang());
+
+// Header turns solid once the hero scrolls away
+const header = document.getElementById("top");
+const onScroll = () => header.classList.toggle("scrolled", scrollY > 40);
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+// Gallery arrows scroll one screenshot at a time
+const gallery = document.getElementById("gallery");
+document.querySelectorAll(".gallery-nav button").forEach(b => b.addEventListener("click", () => {
+  const step = gallery.querySelector("figure").offsetWidth + 28;
+  gallery.scrollBy({ left: step * Number(b.dataset.dir), behavior: "smooth" });
+}));
+
+// Fade sections in as they arrive
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+} else {
+  document.querySelectorAll(".reveal").forEach(el => el.classList.add("in"));
+}
+</script>
 </body>
 </html>

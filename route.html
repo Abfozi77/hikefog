@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A route on TripFog</title>
+<meta property="og:title" content="A route on TripFog">
+<meta property="og:description" content="Open it in TripFog to see it on the map and follow it.">
+<meta property="og:image" content="logo.png">
+<style>
+  :root { --bg: #f2f7f6; --ink: #12333a; --soft: #4f7075; --teal: #0d7d87; --coral: #f5613d; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e1b1e; --ink: #e6f1f0; --soft: #9fb6b8; --teal: #3fb7c0; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink);
+         font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Avenir Next", sans-serif; }
+  main { max-width: 420px; padding: 32px 16px; text-align: center; }
+  img { width: 88px; height: 88px; border-radius: 20px; }
+  h1 { font-size: 24px; margin: 18px 0 6px; }
+  p { color: var(--soft); margin: 0 0 24px; }
+  a.button { display: block; padding: 15px; border-radius: 999px; text-decoration: none; font-weight: 600; margin-bottom: 12px; }
+  .open { background: var(--coral); color: #fff; }
+  .store { background: rgba(127,127,127,.14); color: var(--ink); }
+</style>
+</head>
+<body>
+<main>
+  <img src="logo.png" alt="TripFog app icon">
+  <h1 id="title">A route for you</h1>
+  <p>Open it in TripFog to see it on the map and follow it.</p>
+  <a class="button open" id="open" href="#">Open in TripFog</a>
+  <a class="button store" id="store" href="#">Get TripFog on the App Store</a>
+</main>
+<script>
+  // The route is after the "#", so it never reaches this server: hand it straight to the app.
+  // Replace APP_STORE_URL with the app's App Store link once it is published.
+  var APP_STORE_URL = "https://apps.apple.com/app/idAPP_ID";
+  var token = location.hash.slice(1);
+  var appLink = "tripfog://route#" + token;
+  document.getElementById("open").href = appLink;
+  document.getElementById("store").href = APP_STORE_URL;
+  if (token) {
+    var left = false;
+    document.addEventListener("visibilitychange", function () { if (document.hidden) left = true; });
+    location.href = appLink;
+    // Still here after a moment: TripFog isn't installed, so go to the App Store
+    setTimeout(function () { if (!left && !document.hidden) location.href = APP_STORE_URL; }, 1800);
+  }
+</script>
+</body>
+</html>
